@@ -341,3 +341,61 @@ Introducing pDAI Name Service: one short name for your wallet, bought and kept o
 
 pdai.domains
 ```
+
+## Teasers: keep the reveal
+
+*29 November 2026. The film plays like a scene from The pDAI Mystery until the drop at 0:28, so the post teases it and the first reply, posted straight after, says what it is and carries the link.*
+
+**T1 Sound on**, 34 characters.
+
+```text
+For the pDAI believers.
+
+Sound on.
+```
+
+**T2 Every face**, 63 characters.
+
+```text
+You'll know every face in the first half.
+
+Stay for the second.
+```
+
+**T3 Where were you**, 40 characters.
+
+```text
+Where were you when pDAI hit $0.0000018?
+```
+
+**T4 To the end**, 26 characters.
+
+```text
+Watch this one to the end.
+```
+
+**T5 51 seconds**, 44 characters.
+
+```text
+51 seconds for the pDAI believers. Sound on.
+```
+
+**R1 Reveal, introducing**, 160 characters.
+
+```text
+Introducing pDAI Name Service: .pdai names, live on PulseChain.
+
+Your wallet, without the 0x. Pay in pDAI, PLS or HEX, from $10 a year.
+
+pdai.domains
+```
+
+**R2 Reveal, that was**, 129 characters.
+
+```text
+That was pDAI Name Service.
+
+Get yourname.pdai on PulseChain, paid in pDAI, PLS or HEX, from $10 a year.
+
+pdai.domains
+```
