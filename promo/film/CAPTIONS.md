@@ -80,3 +80,89 @@ Until 12 January, you earn 10% of what the buyers you bring pay.
 - **Hashtags and a credit:** the post has 10 characters to spare, so hashtags (`#PulseChain $PLS $pDAI`) or a credit
   for the montage ("Montage from The pDAI Mystery") go in reply 3.
 - **Telegram:** the post and the three replies read as one message.
+
+## More alternatives for the film
+
+*29 November 2026.*
+
+**The story**, 184 characters. The montage as the believers' own story.
+
+```text
+You know this story. You lived it.
+
+Here's the next stop: yourname.pdai 🚆
+
+One name for your wallet on PulseChain. Pay with pDAI, PLS or HEX, from $10 a year.
+
+pdai.domains
+```
+
+**Wait for the drop**, 164 characters. Makes people watch to 0:28, where the train becomes the mark; X rewards watch time.
+
+```text
+Wait for the drop 🚆
+
+pDAI believers, this one's for you: your own .pdai name on PulseChain, paid for in pDAI if you like. From $10 a year.
+
+pdai.domains
+```
+
+**Nobody remembers 0x**, 173 characters. The problem the name solves.
+
+```text
+Nobody remembers 0x7a3F…c91E.
+
+Everyone remembers yourname.pdai.
+
+Swap your 0x… for one short name on PulseChain. Five years for the price of two.
+
+pdai.domains
+```
+
+**Takeovers**, 207 characters. The sharpest for pDAI believers, who know the copied protocols' takeovers. Its edge is deliberate.
+
+```text
+pDAI believers have watched a lot of takeovers.
+
+So we built names nobody can take. No admin, no deployer, nobody can unregister, move or redirect a live .pdai name.
+
+From $10 a year. pdai.domains
+```
+
+**Five years for $20**, 173 characters. Leads with the deal.
+
+```text
+Five years for $20.
+
+That's a .pdai name of 5+ characters on PulseChain, paid in pDAI, PLS or HEX. It points to your wallet, and nobody can take it.
+
+pdai.domains
+```
+
+**A question**, 151 characters. Invites replies, which push a post further on X.
+
+```text
+pDAI believers: what's your name going to be? 👇
+
+Claim yourname.pdai on PulseChain from $10 a year, paid in pDAI if you like.
+
+pdai.domains
+```
+
+**The mark**, 190 characters. Points at the logo story.
+
+```text
+Watch the train go into the tunnel 🚆
+
+That's our mark: a name goes in, its address comes back. pDAI Name Service is live on PulseChain.
+
+Claim yours from $10 a year: pdai.domains
+```
+
+**Minimal**, 52 characters. Lets the film speak.
+
+```text
+Next stop: yourname.pdai 🚆
+
+pdai.domains
+```
