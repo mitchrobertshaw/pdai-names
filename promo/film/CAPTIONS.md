@@ -218,3 +218,62 @@ Get a .pdai name for your wallet on PulseChain. Pay with pDAI, PLS or HEX, from 
 
 pdai.domains
 ```
+
+## "Introducing" options for the film's post
+
+*29 November 2026. Plain, with more to them than the 148-character post above.*
+
+**A Without the 0x**, 241 characters.
+
+```text
+Introducing pDAI Name Service.
+
+Your wallet, without the 0x. Pick a name like yourname.pdai and it points to your address on PulseChain.
+
+Pay in pDAI, PLS or HEX. From $10 a year, and five years for the price of two.
+
+pdai.domains
+```
+
+**B Nobody can take it**, 219 characters.
+
+```text
+Introducing pDAI Name Service: .pdai names, built on ENSv2 and live on PulseChain.
+
+Your name is an NFT in your wallet. Nobody can unregister, move or redirect it, including us.
+
+From $10 a year. pdai.domains
+```
+
+**C Pay in pDAI**, 220 characters.
+
+```text
+Introducing pDAI Name Service.
+
+Put your pDAI to work: pay for yourname.pdai in pDAI, PLS or HEX, and it points to your wallet on PulseChain. From $10 a year, and five years for the price of two.
+
+pdai.domains
+```
+
+**D The list**, 222 characters.
+
+```text
+Introducing pDAI Name Service.
+
+→ yourname.pdai, pointing to your wallet
+→ Paid in pDAI, PLS or HEX
+→ From $10 a year, five years for the price of two
+→ Yours on PulseChain. Nobody can take it.
+
+pdai.domains
+```
+
+**E It's live**, 194 characters.
+
+```text
+.pdai is live.
+
+Introducing pDAI Name Service: short, readable names for your PulseChain wallet, built on ENSv2. Pay in pDAI, PLS or HEX, from $10 a year.
+
+Claim yours at pdai.domains
+```
