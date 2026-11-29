@@ -60,11 +60,9 @@ Alt text: *A 51-second film: scenes from The pDAI Mystery flash by, then the Pul
 Post:
 
 ```text
-You know this story. You lived it.
+Introducing pDAI Name Service.
 
-Now put your name on it: yourname.pdai
-
-One name for your wallet on PulseChain. Pay with pDAI, PLS or HEX, from $10 a year.
+Get a .pdai name for your wallet on PulseChain. Pay with pDAI, PLS or HEX, from $10 a year.
 
 pdai.domains
 ```

@@ -206,3 +206,15 @@ One name for your wallet on PulseChain. Pay with pDAI, PLS or HEX, from $10 a ye
 
 pdai.domains
 ```
+
+## The film's post
+
+*29 November 2026. Chosen: plain, 148 characters. It is post 1 in the campaign.*
+
+```text
+Introducing pDAI Name Service.
+
+Get a .pdai name for your wallet on PulseChain. Pay with pDAI, PLS or HEX, from $10 a year.
+
+pdai.domains
+```
