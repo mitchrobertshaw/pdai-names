@@ -60,13 +60,11 @@ Alt text: *A 51-second film: scenes from The pDAI Mystery flash by, then the Pul
 Post:
 
 ```text
-pDAI believers, you held through all of it.
+You know this story. You lived it.
 
-Next stop: yourname.pdai 🚆
+Now put your name on it: yourname.pdai
 
-One name for your wallet, bought and kept on PulseChain. Pay with pDAI, PLS or HEX. From $10 a year, and five years for the price of two.
-
-Nobody can take it. Not even us.
+One name for your wallet on PulseChain. Pay with pDAI, PLS or HEX, from $10 a year.
 
 pdai.domains
 ```
@@ -238,7 +236,7 @@ Post:
 ```text
 [N] .pdai names in [D] days. Thank you, believers.
 
-Next stop: yours 🚆 pdai.domains
+Find yours: pdai.domains
 ```
 
 ### 10 · One week left

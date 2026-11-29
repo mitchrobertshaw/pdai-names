@@ -166,3 +166,43 @@ Next stop: yourname.pdai 🚆
 
 pdai.domains
 ```
+
+## The story, without "next stop"
+
+*29 November 2026. Chosen for the film's post: "The story", with "next stop" and the train emoji taken out. Version A is in the campaign's post 1.*
+
+**A · Now put your name on it**, 184 characters.
+
+```text
+You know this story. You lived it.
+
+Now put your name on it: yourname.pdai
+
+One name for your wallet on PulseChain. Pay with pDAI, PLS or HEX, from $10 a year.
+
+pdai.domains
+```
+
+**B · Now write yourself into it**, 187 characters.
+
+```text
+You know this story. You lived it.
+
+Now write yourself into it: yourname.pdai
+
+One name for your wallet on PulseChain. Pay with pDAI, PLS or HEX, from $10 a year.
+
+pdai.domains
+```
+
+**C · Here's the part that's yours**, 189 characters.
+
+```text
+You know this story. You lived it.
+
+Here's the part that's yours: yourname.pdai
+
+One name for your wallet on PulseChain. Pay with pDAI, PLS or HEX, from $10 a year.
+
+pdai.domains
+```
