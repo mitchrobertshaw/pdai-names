@@ -664,6 +664,138 @@ body {
   gap: 8px;
 }
 
+/* ---------- Taken names (/taken, not in the menu) ---------- */
+
+.taken {
+  display: grid;
+  gap: 12px;
+}
+
+.taken h1 {
+  margin: 0;
+  font-size: clamp(2rem, 1.4rem + 2vw, 2.8rem);
+  letter-spacing: -0.03em;
+}
+
+.taken__summary,
+.taken__behind {
+  margin: 0;
+  color: var(--muted);
+}
+
+.taken__behind {
+  font-size: 14px;
+}
+
+.card.taken__card {
+  margin-top: 12px;
+  padding: 4px 24px;
+}
+
+.taken__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.taken__table th,
+.taken__table td {
+  padding: 13px 16px 13px 0;
+  text-align: left;
+  vertical-align: baseline;
+  border-bottom: 1px solid var(--border);
+}
+
+.taken__table th:last-child,
+.taken__table td:last-child {
+  padding-right: 0;
+}
+
+.taken__table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.taken__table thead th {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.taken__table td {
+  color: var(--text);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.taken__name {
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.taken__name:hover {
+  text-decoration: underline;
+}
+
+.taken__given {
+  margin-left: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.taken__ago {
+  color: var(--muted);
+}
+
+/* On phones each name is a short block: the name, then when it was taken. */
+@media (max-width: 560px) {
+  .card.taken__card {
+    padding: 4px 20px;
+  }
+
+  .taken__table thead {
+    display: none;
+  }
+
+  .taken__table,
+  .taken__table tbody,
+  .taken__table tr,
+  .taken__table th,
+  .taken__table td {
+    display: block;
+  }
+
+  .taken__table tr {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .taken__table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .taken__table th,
+  .taken__table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .taken__table td {
+    margin-top: 2px;
+    font-size: 14px;
+    white-space: normal;
+  }
+}
+
 /* The referral payout report (/referrals). */
 .payouts {
   display: grid;

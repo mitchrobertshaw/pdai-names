@@ -1,5 +1,6 @@
 // What the site knows about the .pdai registry on PulseChain: how many names are registered, which
-// were registered last (the homepage's live numbers), and who owns each name (the app's My names).
+// were registered last (the homepage's live numbers), who owns each name (the app's My names), and
+// when each name was taken (the app's unlisted list of them, app.pdai.domains/taken).
 // The site's functions (netlify/functions) read the new blocks at most about once a minute and
 // keep their place between visits, so visitors' browsers never have to scan the chain.
 
@@ -19,9 +20,13 @@ const FOLLOWED = [LABEL_REGISTERED, TRANSFER_SINGLE, TRANSFER_BATCH, EXPIRY_UPDA
 /** A lapsed name stays its owner's to renew for 28 days. */
 const GRACE = 28 * 86_400;
 
-/** PulseChain, and its testnet, make a block every 10 seconds. */
-const BLOCK_SECONDS = 10;
 const DAY = 86_400;
+
+/**
+ * The shape of what the functions keep. A state kept in another shape (from before names' owners,
+ * or the times they were taken, were followed) is read again from the deployment.
+ */
+export const STATE_VERSION = 2;
 
 /** The count shows once it is worth showing. Until then the latest names carry the strip. */
 export const SHOW_NAMES_FROM = 100;
@@ -34,11 +39,14 @@ export interface RegistrationLog {
   blockTimestamp?: string; // some nodes include it
 }
 
-/** A name, its owner (lower case) and its expiry (unix seconds). */
+/** A name, its owner (lower case), its expiry and when it was taken (unix seconds). */
 export interface Holding {
   label: string;
   owner: string;
   expiry: number;
+  at: number;
+  /** Registered by someone other than the registrar, so not bought: a reserved name, say. */
+  given?: true;
 }
 
 export interface Registration {
@@ -49,6 +57,7 @@ export interface Registration {
 
 /** What the functions keep between visits. */
 export interface ScanState {
+  version: number; // STATE_VERSION
   block: number; // the last block read
   names: number; // names registered so far
   recent: Registration[]; // newest first: the last day's, and always the latest 10
@@ -98,7 +107,7 @@ export function labelOf(data: string): string {
 
 /** Where to start: the block before the deployment. */
 export function freshState(startBlock: number): ScanState {
-  return { block: startBlock - 1, names: 0, recent: [], holdings: {} };
+  return { version: STATE_VERSION, block: startBlock - 1, names: 0, recent: [], holdings: {} };
 }
 
 /** A name's id without its version: the same for every token the name has had. */
@@ -110,15 +119,32 @@ const word = (hex: string, i: number) => hex.slice(i * 64, (i + 1) * 64);
 const addressIn = (topicOrWord: string) => `0x${topicOrWord.replace(/^0x/, "").slice(-40)}`.toLowerCase();
 
 /**
+ * When `blocks` were made (unix seconds), asked of the chain ten at a time. PulseChain's blocks are
+ * 10 seconds apart at best, and slots go missed, so counting blocks back would be hours out.
+ */
+async function blockTimes(rpc: Rpc, blocks: number[]): Promise<Map<number, number>> {
+  const times = new Map<number, number>();
+  const wanted = [...new Set(blocks)];
+  for (let i = 0; i < wanted.length; i += 10) {
+    const some = wanted.slice(i, i + 10);
+    const found = (await Promise.all(some.map((n) => rpc("eth_getBlockByNumber", [toHex(n), false])))) as { timestamp: string }[];
+    some.forEach((n, j) => times.set(n, toNumber(found[j].timestamp)));
+  }
+  return times;
+}
+
+/**
  * Reads the registrations after `state.block`, up to the chain's head or until `deadline` (in ms),
  * whichever comes first; the next call carries on from there. Narrows its ranges if the RPC
- * refuses wide ones.
+ * refuses wide ones. Names the `registrar` didn't register (the one names are bought through) are
+ * marked as given.
  */
 export async function scan(
   state: ScanState,
-  options: { rpc: Rpc; registry: string; deadline: number; chunk?: number },
+  options: { rpc: Rpc; registry: string; registrar?: string; deadline: number; chunk?: number },
 ): Promise<ScanState & { behind: boolean }> {
   const { rpc, registry, deadline } = options;
+  const registrar = options.registrar?.toLowerCase();
   const latest = (await rpc("eth_getBlockByNumber", ["latest", false])) as { number: string; timestamp: string };
   const head = toNumber(latest.number);
   const headTime = toNumber(latest.timestamp);
@@ -126,6 +152,7 @@ export async function scan(
   const recent = [...state.recent];
   const holdings: Record<string, Holding> = structuredClone(state.holdings ?? {});
   let chunk = options.chunk ?? 25_000;
+  const registered = (log: RegistrationLog) => (log.topics?.[0] ?? LABEL_REGISTERED) === LABEL_REGISTERED;
   while (block < head && Date.now() < deadline) {
     const to = Math.min(head, block + chunk);
     let logs: RegistrationLog[];
@@ -140,6 +167,11 @@ export async function scan(
       }
       throw error;
     }
+    // When each name was taken: its block's time, which some nodes give in the log.
+    const times = await blockTimes(
+      rpc,
+      logs.filter((log) => registered(log) && !log.blockTimestamp).map((log) => toNumber(log.blockNumber)),
+    );
     // Oldest first, so the newest ends up at the front.
     for (const log of logs) {
       const topics = log.topics ?? [LABEL_REGISTERED];
@@ -147,14 +179,16 @@ export async function scan(
       const holding = (id: string) => holdings[nameKey(id)];
       if (topics[0] === LABEL_REGISTERED) {
         names += 1;
-        const at = log.blockTimestamp
-          ? toNumber(log.blockTimestamp)
-          : headTime - (head - toNumber(log.blockNumber)) * BLOCK_SECONDS;
+        const at = log.blockTimestamp ? toNumber(log.blockTimestamp) : times.get(toNumber(log.blockNumber))!;
         try {
           const label = labelOf(log.data);
           recent.unshift({ label, block: toNumber(log.blockNumber), at });
           if (topics[1]) {
-            holdings[nameKey(topics[1])] = { label, owner: addressIn(word(data, 1)), expiry: toNumber(`0x${word(data, 2)}`) };
+            const owner = addressIn(word(data, 1));
+            const expiry = toNumber(`0x${word(data, 2)}`);
+            // The log's last topic is who registered it.
+            const given = registrar !== undefined && topics[3] !== undefined && addressIn(topics[3]) !== registrar;
+            holdings[nameKey(topics[1])] = given ? { label, owner, expiry, at, given } : { label, owner, expiry, at };
           }
         } catch {
           // Counted, but not shown.
@@ -180,6 +214,7 @@ export async function scan(
   }
   const dayAgo = headTime - DAY;
   return {
+    version: state.version,
     block,
     names,
     recent: recent.filter((r, i) => i < 10 || r.at > dayAgo).slice(0, 5000),
@@ -224,6 +259,24 @@ export function timeAgo(at: number, now: number): string {
   }
   const days = Math.floor(seconds / DAY);
   return `${days} ${days === 1 ? "day" : "days"} ago`;
+}
+
+/** A name that's taken, when it was (unix seconds), and whether it was given rather than bought. */
+export interface TakenName {
+  label: string;
+  at: number;
+  given?: true;
+}
+
+/**
+ * The names taken as of `now`, newest first. A lapsed name stays taken through its grace period,
+ * as only its owner can renew it then. A name taken again after it lapsed shows the later time.
+ */
+export function takenNames(state: ScanState, now: number): TakenName[] {
+  return Object.values(state.holdings ?? {})
+    .filter((h) => h.expiry + GRACE > now)
+    .map(({ label, at, given }): TakenName => (given ? { label, at, given } : { label, at }))
+    .sort((a, b) => b.at - a.at || a.label.localeCompare(b.label));
 }
 
 /** The names `owner` holds as of `now` (unix seconds), lapsed ones still in their grace period included. */

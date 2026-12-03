@@ -91,6 +91,16 @@ taken for these. It checks again just before sending, so a payout made meanwhile
 stops it. A payout made without a note, by hand say, is still recognised if it paid exactly the same
 amounts; one carrying another project's note never is.
 
+**Taken names.** `app.pdai.domains/taken` (not in the menu) lists every name taken so far and when,
+newest first, in the visitor's time zone ([`src/app/TakenPage.tsx`](src/app/TakenPage.tsx)). Names
+the registrar didn't register, such as the reserved names given to their owners at deployment, are
+marked as given rather than bought. A lapsed name stays on it through its 28-day grace period. It
+comes from the site's function at `/api/taken`
+([`netlify/functions/taken.mts`](netlify/functions/taken.mts)), from the same record of the registry
+as the live strip and My names, where each name's time is its block's time, asked of the chain.
+Anyone with the link can open it, as everything on it can be read from the chain, but it asks search
+engines to leave it out of their results.
+
 ## Putting it on Netlify
 
 Nothing needs installing: Netlify builds the site from GitHub. Step by step, with the testnet copy

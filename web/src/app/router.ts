@@ -1,5 +1,6 @@
-// The app's pages: "/" to search, "/alice.pdai" for a name, "/names" for the names you own, and
-// "/referrals" for the referral payout report and "/admin" for the admin's powers (neither in the menu).
+// The app's pages: "/" to search, "/alice.pdai" for a name, "/names" for the names you own, and,
+// none of them in the menu, "/taken" for every name taken so far, "/referrals" for the referral
+// payout report and "/admin" for the admin's powers.
 //
 // On app.pdai.domains they sit at the root; on a preview link, under /app. Anywhere else (a copy
 // opened from a file, or inside another page) they go after a # instead.
@@ -10,6 +11,7 @@ export type Route =
   | { page: "search" }
   | { page: "name"; label: string }
   | { page: "names" }
+  | { page: "taken" }
   | { page: "referrals" }
   | { page: "admin" };
 
@@ -33,6 +35,7 @@ export function parse(place: Place): Route {
   const raw = mode.hash ? place.hash.replace(/^#/, "") : place.pathname.slice(mode.base.length);
   const path = decodeURIComponent(raw.replace(/\/+$/, "")) || "/";
   if (path === "/names") return { page: "names" };
+  if (path === "/taken") return { page: "taken" };
   if (path === "/referrals") return { page: "referrals" };
   if (path === "/admin") return { page: "admin" };
   const name = /^\/([^/]+)\.pdai$/i.exec(path);
@@ -42,6 +45,7 @@ export function parse(place: Place): Route {
 
 export function pathOf(route: Route): string {
   if (route.page === "names") return "/names";
+  if (route.page === "taken") return "/taken";
   if (route.page === "referrals") return "/referrals";
   if (route.page === "admin") return "/admin";
   if (route.page === "name") return `/${encodeURIComponent(route.label)}.pdai`;

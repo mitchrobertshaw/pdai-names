@@ -16,3 +16,15 @@
     X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# app.pdai.domains/taken, the list of every name taken (not in the menu): kept out of search results.
+# The page also says so itself, once it's open.
+[[headers]]
+  for = "/taken"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
+[[headers]]
+  for = "/taken/"
+  [headers.values]
+    X-Robots-Tag = "noindex"

@@ -6,6 +6,7 @@ import {
   LABEL_UNREGISTERED,
   type RegistrationLog,
   type Rpc,
+  STATE_VERSION,
   TRANSFER_BATCH,
   TRANSFER_SINGLE,
   freshState,
@@ -15,6 +16,7 @@ import {
   scan,
   showable,
   summarise,
+  takenNames,
   timeAgo,
 } from "./stats";
 
@@ -58,11 +60,19 @@ const transfer = (label: string, to: string, block: number, version = 0): Regist
   data: `0x${word(tokenOf(label, version))}${word(1)}`,
 });
 
-/** A chain whose head is `head` at `headTime`, with `logs`, refusing log ranges wider than `widest`. */
+/**
+ * A chain whose head is `head` at `headTime`, with `logs`, refusing log ranges wider than `widest`.
+ * Its blocks are 11 seconds apart, as PulseChain's are on average with its missed slots.
+ */
 function fakeChain(head: number, headTime: number, logs: RegistrationLog[], widest = Infinity) {
   const calls: { from: number; to: number }[] = [];
+  const blocksAsked: number[] = [];
   const rpc: Rpc = async (method, params) => {
-    if (method === "eth_getBlockByNumber") return { number: `0x${head.toString(16)}`, timestamp: `0x${headTime.toString(16)}` };
+    if (method === "eth_getBlockByNumber") {
+      const n = params[0] === "latest" ? head : Number(params[0]);
+      if (params[0] !== "latest") blocksAsked.push(n);
+      return { number: `0x${n.toString(16)}`, timestamp: `0x${(headTime - (head - n) * 11).toString(16)}` };
+    }
     if (method === "eth_getLogs") {
       const filter = params[0] as { address: string; topics: string[][]; fromBlock: string; toBlock: string };
       expect(filter.topics[0]).toEqual(expect.arrayContaining([LABEL_REGISTERED, TRANSFER_SINGLE, TRANSFER_BATCH, EXPIRY_UPDATED, LABEL_UNREGISTERED]));
@@ -74,7 +84,7 @@ function fakeChain(head: number, headTime: number, logs: RegistrationLog[], wide
     }
     throw new Error(`unexpected ${method}`);
   };
-  return { rpc, calls };
+  return { rpc, calls, blocksAsked };
 }
 
 const NOW = 1_800_000_000;
@@ -96,8 +106,17 @@ describe("live stats", () => {
     expect(state.block).toBe(1000);
     expect(state.behind).toBe(false);
     expect(state.recent.map((r) => r.label)).toEqual(["carol", "bob", "alice"]);
-    // From the log when the node gives it, else 10 seconds a block back from the head.
-    expect(state.recent.map((r) => r.at)).toEqual([NOW, NOW - 100, NOW - 500]);
+    // From the log when the node gives it, else from its block.
+    expect(state.recent.map((r) => r.at)).toEqual([NOW, NOW - 110, NOW - 500]);
+  });
+
+  it("ask the chain each block's time once, unless the log gives it", async () => {
+    const logs = [...Array.from({ length: 23 }, (_, i) => logOf(`name${i}`, 100 + i)), logOf("again", 122), logOf("given", 130, NOW)];
+    const chain = fakeChain(1000, NOW, logs);
+    const state = await scan(freshState(1), { rpc: chain.rpc, registry: "0x1", deadline: Date.now() + 5000 });
+    expect(chain.blocksAsked.sort((a, b) => a - b)).toEqual(Array.from({ length: 23 }, (_, i) => 100 + i));
+    expect(state.recent.find((r) => r.label === "again")?.at).toBe(NOW - (1000 - 122) * 11);
+    expect(state.version).toBe(STATE_VERSION);
   });
 
   it("carry on from where they stopped, without counting anything twice", async () => {
@@ -140,7 +159,7 @@ describe("live stats", () => {
     const recent = ["alice", "Bob", "free-money", "ünïcode", "x".repeat(25), "carol", "dave", "erin", "frank", "grace", "heidi"].map(
       (label, i) => ({ label, block: 100 - i, at: NOW - i * 60 }),
     );
-    const stats = summarise({ block: 100, names: 11, recent, holdings: {} }, NOW);
+    const stats = summarise({ version: STATE_VERSION, block: 100, names: 11, recent, holdings: {} }, NOW);
     expect(stats.latest.map((r) => r.label)).toEqual(["alice", "carol", "dave", "erin", "frank", "grace"]);
     expect(stats.names).toBe(11);
     expect(showable("pulse-chain369")).toBe(true);
@@ -197,6 +216,34 @@ describe("live stats", () => {
     });
     expect(ownedBy(state, ALICE, NOW)).toEqual([{ label: "alice", expiry }]);
     expect(ownedBy(state, ALICE, expiry + 29 * 86_400)).toEqual([]);
+  });
+
+  it("list every name taken, newest first, saying which were given rather than bought", async () => {
+    const REGISTRAR = BOB;
+    const givenAt = (log: RegistrationLog): RegistrationLog => ({ ...log, topics: [...log.topics!.slice(0, 3), topic(ALICE)] });
+    const logs: RegistrationLog[] = [
+      givenAt(logOf("mitch", 101, NOW - 9 * 86_400, ALICE, NOW + 5 * 365 * 86_400)),
+      logOf("alice", 150, NOW - 3 * 86_400),
+      logOf("carol", 160, NOW - 86_400),
+      logOf("dave", 170, NOW - 3600),
+      { blockNumber: "0xb4", topics: [LABEL_UNREGISTERED, topic(tokenOf("dave")), topic(BOB)], data: "0x" },
+      // Lapsed 10 days ago: still taken, as its owner can renew it for 28 days.
+      logOf("erin", 120, NOW - 400 * 86_400, ALICE, NOW - 10 * 86_400),
+      // Lapsed 40 days ago: anyone can take it again.
+      logOf("frank", 110, NOW - 400 * 86_400, ALICE, NOW - 40 * 86_400),
+    ];
+    const state = await scan(freshState(100), {
+      ...fakeChain(200, NOW, logs),
+      registry: "0x1",
+      registrar: REGISTRAR.toUpperCase().replace("0X", "0x"), // any case
+      deadline: Date.now() + 5000,
+    });
+    expect(takenNames(state, NOW)).toEqual([
+      { label: "carol", at: NOW - 86_400 },
+      { label: "alice", at: NOW - 3 * 86_400 },
+      { label: "mitch", at: NOW - 9 * 86_400, given: true },
+      { label: "erin", at: NOW - 400 * 86_400 },
+    ]);
   });
 
   it("say how long ago", () => {
