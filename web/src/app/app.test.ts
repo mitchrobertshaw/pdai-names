@@ -28,6 +28,7 @@ import { anyPower, OWNER_ROLES, parseNames, powersOf } from "./admin";
 import { baseRatio, LIST_LEVEL, levelOf, priceDecimalsFrom, ratioFor } from "./live";
 import { localInfo } from "./lookup";
 import { renewableYears } from "./ManagePanel";
+import { takenSummary } from "./TakenPage";
 import { chainName } from "./network";
 import { hrefOf, modeOf, parse, type Place } from "./router";
 import { isUnknownChain } from "./wallet";
@@ -139,6 +140,13 @@ describe("the app's pages", () => {
     expect(parse(at("https://app.pdai.domains/referrals.pdai"))).toEqual({ page: "name", label: "referrals" });
     expect(parse(at("https://pdai-domains-testnet.netlify.app/app/referrals"))).toEqual({ page: "referrals" });
     expect(hrefOf({ page: "referrals" }, at("https://pdai-domains-testnet.netlify.app/app/"))).toBe("/app/referrals");
+  });
+
+  it("include the list of taken names at /taken, which isn't a name", () => {
+    expect(parse(at("https://app.pdai.domains/taken"))).toEqual({ page: "taken" });
+    expect(parse(at("https://app.pdai.domains/taken/"))).toEqual({ page: "taken" });
+    expect(parse(at("https://app.pdai.domains/taken.pdai"))).toEqual({ page: "name", label: "taken" });
+    expect(hrefOf({ page: "taken" }, at("https://pdai-domains-testnet.netlify.app/app/"))).toBe("/app/taken");
   });
 
   it("go after a # anywhere else, such as a copy opened from a file", () => {
@@ -372,5 +380,15 @@ describe("the payout report page", () => {
     expect(usdcText(1_000_000n)).toBe("1.00");
     expect(usdcText(7n)).toBe("0.000007");
     expect(usdcText(1_234_567_891_230n)).toBe("1,234,567.89123");
+  });
+});
+
+describe("the taken names page", () => {
+  it("sums up what's been taken", () => {
+    const name = (label: string, given?: true) => (given ? { label, at: 1, given } : { label, at: 1 });
+    expect(takenSummary([name("alice"), name("bob"), name("mitch", true)])).toBe("3 names so far: 2 bought and 1 given.");
+    expect(takenSummary([name("alice"), name("bob")])).toBe("2 names so far, all bought.");
+    expect(takenSummary([name("alice")])).toBe("1 name so far, bought.");
+    expect(takenSummary([name("mitch", true)])).toBe("1 name so far, given.");
   });
 });

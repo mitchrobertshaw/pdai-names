@@ -5,6 +5,7 @@ import { MyNamesPage, NamePage, SearchPage } from "./pages";
 import { AdminPage } from "./AdminPage";
 import { ReferralsPage } from "./ReferralsPage";
 import { linkProps, useRoute } from "./router";
+import { TakenPage } from "./TakenPage";
 import { WalletButton } from "./WalletButton";
 
 /** The homepage: pdai.domains from the live app, or the same site's root on a preview link. */
@@ -56,6 +57,8 @@ export function App() {
           <NamePage label={route.label} />
         ) : route.page === "names" ? (
           <MyNamesPage />
+        ) : route.page === "taken" ? (
+          <TakenPage />
         ) : route.page === "referrals" ? (
           <ReferralsPage />
         ) : route.page === "admin" ? (

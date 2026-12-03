@@ -4,7 +4,7 @@
 import { getStore } from "@netlify/blobs";
 
 import { DEPLOYMENTS, type Network } from "../../src/deployment";
-import { type ScanState, freshState, jsonRpc, scan } from "../../src/lib/stats";
+import { STATE_VERSION, type ScanState, freshState, jsonRpc, scan } from "../../src/lib/stats";
 
 export function networkOf(request: Request): Network {
   return new URL(request.url).searchParams.get("network") === "testnet" ? "testnet" : "mainnet";
@@ -21,15 +21,20 @@ export async function current(network: Network): Promise<{ state: ScanState; beh
   const store = getStore("pdains-registry");
   const key = `${network}-${pulsechain.registry.toLowerCase()}`;
   const saved = (await store.get(key, { type: "json" })) as ScanState | null;
-  // A state from before names' owners were followed starts again from the deployment.
-  const from = saved?.holdings ? saved : freshState(pulsechain.startBlock);
+  // A state kept in an older shape starts again from the deployment (see STATE_VERSION).
+  const kept = saved?.version === STATE_VERSION ? saved : null;
+  const from = kept ?? freshState(pulsechain.startBlock);
   try {
-    const read = await scan(from, { rpc: jsonRpc(pulsechain.rpc), registry: pulsechain.registry, deadline: Date.now() + 6000 });
-    const state: ScanState = { block: read.block, names: read.names, recent: read.recent, holdings: read.holdings };
+    const { behind, ...state } = await scan(from, {
+      rpc: jsonRpc(pulsechain.rpc),
+      registry: pulsechain.registry,
+      registrar: pulsechain.registrar,
+      deadline: Date.now() + 6000,
+    });
     await store.setJSON(key, state);
-    return { state, behind: read.behind, stale: false };
+    return { state, behind, stale: false };
   } catch {
-    return saved?.holdings ? { state: saved, behind: true, stale: true } : null;
+    return kept ? { state: kept, behind: true, stale: true } : null;
   }
 }
 
